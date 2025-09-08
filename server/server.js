@@ -4,13 +4,17 @@ import connectDB from "./config/db.js";
 import notesRoutes from "./routes/notes.js";
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const API_URL = import.meta.env.VITE_API_URL || 5000;
 
 // Connect MongoDB
 connectDB();
 
 // Middleware
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+  })
+);
 app.use(express.json());
 
 // Routes

@@ -3,7 +3,6 @@ import { Plus, Search, Edit3, Trash2, Save, X, FileText } from "lucide-react";
 import axios from "axios";
 
 function Home() {
-  // Mock data for demonstration - replace with your axios calls
   const [notes, setNotes] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isCreating, setIsCreating] = useState(false);
@@ -11,18 +10,18 @@ function Home() {
   const [newNote, setNewNote] = useState({ title: "", content: "" });
   const [editNote, setEditNote] = useState({ title: "", content: "" });
 
-  const API_URL = "http://localhost:5000/api/notes"; // your backend API
+  const API_URL = import.meta.env.VITE_API_URL;
 
   // 🔹 Fetch notes from backend
   const fetchNotes = async () => {
     try {
-      const res = await axios.get(API_URL);
-      // latest first
+      const res = await axios.get(`${API_URL}/api/notes`);
       setNotes(
         res.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       );
     } catch (err) {
       console.error("Error fetching notes:", err);
+      alert("Failed to fetch notes from server");
     }
   };
 
@@ -34,12 +33,13 @@ function Home() {
   const addNote = async () => {
     if (!newNote.title.trim() || !newNote.content.trim()) return;
     try {
-      const res = await axios.post(API_URL, newNote);
-      setNotes((prev) => [res.data, ...prev]); // add new note on top
+      const res = await axios.post(`${API_URL}/api/notes`, newNote);
+      setNotes((prev) => [res.data, ...prev]);
       setNewNote({ title: "", content: "" });
       setIsCreating(false);
     } catch (err) {
       console.error("Error adding note:", err);
+      alert("Failed to add note");
     }
   };
 
@@ -47,7 +47,7 @@ function Home() {
   const updateNote = async (id) => {
     if (!editNote.title.trim() || !editNote.content.trim()) return;
     try {
-      const res = await axios.put(`${API_URL}/${id}`, editNote);
+      const res = await axios.put(`${API_URL}/api/notes/${id}`, editNote);
       setNotes((prev) =>
         prev.map((note) => (note._id === id ? res.data : note))
       );
@@ -55,39 +55,38 @@ function Home() {
       setEditNote({ title: "", content: "" });
     } catch (err) {
       console.error("Error updating note:", err);
+      alert("Failed to update note");
     }
   };
 
   // 🔹 Delete note
   const deleteNote = async (id) => {
     try {
-      await axios.delete(`${API_URL}/${id}`);
+      await axios.delete(`${API_URL}/api/notes/${id}`);
       setNotes((prev) => prev.filter((note) => note._id !== id));
     } catch (err) {
       console.error("Error deleting note:", err);
+      alert("Failed to delete note");
     }
   };
 
-  // Filter notes
+  // 🔹 Filter notes
   const filteredNotes = notes.filter(
     (note) =>
       note.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       note.content.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString(); // default locale
-    // Or custom formatting:
-    // return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+    return date.toLocaleDateString();
   };
 
-  // Start editing a note
   const startEdit = (note) => {
     setEditingId(note._id);
     setEditNote({ title: note.title, content: note.content });
   };
 
-  // Cancel editing
   const cancelEdit = () => {
     setEditingId(null);
     setEditNote({ title: "", content: "" });
@@ -197,7 +196,6 @@ function Home() {
                 className="bg-gray-800 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 border border-gray-700 overflow-hidden group hover:scale-[1.02]"
               >
                 {editingId === note._id ? (
-                  // Edit Mode
                   <div className="p-6">
                     <input
                       type="text"
@@ -242,7 +240,6 @@ function Home() {
                     </div>
                   </div>
                 ) : (
-                  // View Mode
                   <div className="p-6">
                     <div className="flex justify-between items-start mb-3">
                       <h3 className="font-semibold text-lg text-white line-clamp-2 flex-1">
